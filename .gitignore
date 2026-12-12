@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+cikti/
+/sonuc/*/hizalanmis_cihaz.stl
+grasshopper/kilif_uret.py
+*.SLDPRT
+*.SLDASM
+*.sldprt
+*.sldasm
+.DS_Store

@@ -1,0 +1,11 @@
+{
+  "contact_dir": "auto",
+  "alignment": {"mode": "as_is"},
+  "pitch_mm": 0.25,
+  "clearance_mm": 0.20,
+  "wall_mm": 1.6,
+  "wrap": 0.62,
+  "bridge_max_mm": 12.0,
+  "skin_offset_mm": 0.0,
+  "vents": {"enabled": true, "diameter_mm": 1.6, "spacing_mm": 3.6, "edge_margin_mm": 2.5}
+}

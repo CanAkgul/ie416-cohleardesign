@@ -1,0 +1,8 @@
+numpy
+scipy
+trimesh
+rtree
+scikit-image
+manifold3d
+fast_simplification
+matplotlib

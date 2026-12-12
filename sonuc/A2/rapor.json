@@ -1,0 +1,88 @@
+{
+  "inputs": {
+    "scan": "ornek/tarama_A_acik.stl",
+    "device": "ornek/cihaz_2_kutu.stl"
+  },
+  "alignment": {
+    "mode": "as_is",
+    "settle_shift_mm": 2.921,
+    "skin_hit_frac": 1.0,
+    "contact_dir": [
+      0.074,
+      0.0642,
+      -0.9952
+    ]
+  },
+  "shell": {
+    "watertight": true,
+    "faces": 180708,
+    "volume_mm3": 5480.5,
+    "mass_g": {
+      "PLA": 6.8,
+      "TPU": 6.63,
+      "SLA_resin": 6.3
+    },
+    "bbox_mm": [
+      43.3,
+      18.1,
+      20.3
+    ],
+    "device_clearance_min_mm": 0.171,
+    "device_clearance_median_mm": 0.202,
+    "device_surface_covered_frac": 0.63,
+    "grid": [
+      94,
+      178,
+      144
+    ],
+    "vents": 22,
+    "min_wall_mm_p2": 1.8,
+    "columns_without_skin_frac": 0.0,
+    "skin_contact_area_mm2": 729.3
+  },
+  "print_orientation": {
+    "best_up_axis": "+X",
+    "overhang_area_mm2": {
+      "+X": 363.3,
+      "-X": 452.9,
+      "-Z": 553.5,
+      "+Y": 678.2,
+      "+Z": 708.1,
+      "-Y": 985.5
+    }
+  },
+  "params": {
+    "units": "auto",
+    "contact_dir": "auto",
+    "alignment": {
+      "mode": "as_is"
+    },
+    "settle": {
+      "enabled": true,
+      "gap_mm": null
+    },
+    "pitch_mm": 0.25,
+    "clearance_mm": 0.2,
+    "wall_mm": 1.6,
+    "wrap": 0.62,
+    "bridge_max_mm": 12.0,
+    "skin_offset_mm": 0.0,
+    "smooth_sigma_vox": 1.0,
+    "min_feature_mm": 0.8,
+    "taubin_iters": 10,
+    "vents": {
+      "enabled": true,
+      "diameter_mm": 1.6,
+      "spacing_mm": 3.6,
+      "edge_margin_mm": 2.5
+    },
+    "density_g_cm3": {
+      "PLA": 1.24,
+      "TPU": 1.21,
+      "SLA_resin": 1.15
+    },
+    "overhang_deg": 45.0
+  },
+  "runtime_s": 84.0,
+  "warnings": []
+}
