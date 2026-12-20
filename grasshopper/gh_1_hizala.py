@@ -1,5 +1,5 @@
 #! python3
-# r: numpy, scipy, trimesh, rtree, scikit-image, fast_simplification
+# r: numpy, scipy, trimesh, rtree, scikit-image, manifold3d
 """
 KILIF 1 - HIZALA   (Grasshopper > Script bileseni, dil: Python 3, Rhino 8)
 

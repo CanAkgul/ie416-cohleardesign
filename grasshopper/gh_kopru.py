@@ -15,10 +15,25 @@ def doc_to_mm():
         return 1.0
     return float(Rhino.RhinoMath.UnitScale(doc.ModelUnitSystem, Rhino.UnitSystem.Millimeters))
 
+def _coerce(x, kind):
+    """Tip ipucu olmayan girdiler Guid olarak gelebilir: geometriye cevir."""
+    import System
+    if isinstance(x, System.Guid):
+        import rhinoscriptsyntax as rs
+        f = {"mesh": rs.coercemesh, "vec": rs.coerce3dvector, "pt": rs.coerce3dpoint}[kind]
+        y = f(x)
+        if y is None and kind == "mesh":
+            y = rs.coercegeometry(x)
+        return y
+    return x
+
 def rh_to_tm(mesh, s=1.0):
     """Rhino Mesh -> trimesh (mm). Dortgen yuzler ucgenlenir."""
     if mesh is None:
         raise ValueError("Mesh girdisi bos")
+    mesh = _coerce(mesh, "mesh")
+    if hasattr(mesh, "Value") and not isinstance(mesh, (rg.Mesh, rg.Brep)):
+        mesh = mesh.Value
     if isinstance(mesh, rg.Brep):                       # Brep gelirse meshle
         parts = rg.Mesh.CreateFromBrep(mesh, rg.MeshingParameters.QualityRenderMesh)
         mesh = rg.Mesh(); [mesh.Append(p) for p in parts]
@@ -41,11 +56,15 @@ def tm_to_rh(tm, s=1.0):
     return out
 
 def pts_to_np(pts, s=1.0):
-    return np.array([[p.X, p.Y, p.Z] for p in pts], float) * s if pts else None
+    if not pts:
+        return None
+    pts = [_coerce(p, "pt") for p in pts]
+    return np.array([[p.X, p.Y, p.Z] for p in pts], float) * s
 
 def vec_to_np(v):
     if v is None:
         return None
+    v = _coerce(v, "vec")
     a = np.array([v.X, v.Y, v.Z], float)
     return a if np.linalg.norm(a) > 1e-9 else None
 
@@ -56,6 +75,7 @@ def mesh_key(mesh):
     """Mesh icerigi icin kisa ozet (onbellek anahtari)."""
     if mesh is None:
         return "none"
+    mesh = _coerce(mesh, "mesh")
     h = hashlib.md5()
     h.update(str(mesh.Vertices.Count).encode()); h.update(str(mesh.Faces.Count).encode())
     bb = mesh.GetBoundingBox(True)

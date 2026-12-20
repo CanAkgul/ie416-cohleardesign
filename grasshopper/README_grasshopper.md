@@ -1,46 +1,35 @@
-# Kılıf akışı: Rhino 8 + Grasshopper (Python 3 bileşenleri)
+# Rhino 8 + Grasshopper
 
-Python akışı Grasshopper'da 3 Python 3 bileşenine bölündü. Tarama ve cihaz doğrudan Rhino'dan referans alınıyor, kılıf viewport'ta mesh olarak görünüyor. Parametreleri slider'la değiştirip sonucu hemen görebiliyorsunuz.
+Bu akış **Rhino 8** gerektirir. Bileşenler Python 3 (CPython 3.9) ile çalışıyor. Her bileşenin başındaki `# r:` satırı numpy, scipy, trimesh, rtree, scikit-image ve manifold3d paketlerini ilk açılışta otomatik kurar; bu birkaç dakika sürebilir.
 
-```
-[Mesh: tarama] ──┬──────────────────────────────┐
-[Mesh: cihaz] ───┤                              │
-[Vector: yön]* ──┤ KILIF 1 HİZALA ── hizali_cihaz ┤
-[Points ×2]* ────┘                ── yon_n ───────┤ KILIF 2 ÜRET ── kilif ── KILIF 3 BASKI YÖNÜ + STL
-                        [slider'lar, calistir] ───┘                rapor
-* isteğe bağlı
-```
+## Hazır tanımı açma
 
-## Gereksinimler
+1. Repoyu indirin. Ardından `python grasshopper/hazirla.py` çalıştırın ya da kökteki `kilif_uret.py` dosyasını `grasshopper/` içine kopyalayın.
+2. Rhino 8'i açın, Grasshopper'dan **File › Open** ile `grasshopper/IE416_kilif_tanimi.gh` dosyasını açın.
+3. Soldaki `klasor` panelindeki yolu kendi `grasshopper/` klasörünüzün tam yolu ile değiştirin.
+4. Tarama ve SONNET2 mesh'leri tanımın içinde gömülü olarak gelir. `calistir` True olduğu için kılıf yaklaşık 25 saniyede viewport'ta görünür.
 
-- **Rhino 8** gerekiyor. Rhino 7'deki IronPython, numpy ve scipy'yi çalıştıramıyor.
-- İlk çalıştırmada internet bağlantısı olmalı. Her betiğin başındaki `# r: numpy, scipy, trimesh, ...` satırı paketleri Rhino'nun kendi Python'una otomatik kuruyor. Bu ilk seferde birkaç dakika sürebilir.
+## Yeni bir tarama veya cihaz ile kullanma
 
-## Kurulum (bir kez, yaklaşık 10 dakika)
+- `Kulak tarama` ve `Cihaz SONNET2` parametrelerine sağ tıklayıp **Set one Mesh** ile Rhino'dan yeni mesh'i seçin.
+- Cihaz taramaya göre yanlış yerdeyse KILIF 1'e cihaz üzerinde 3–4 nokta (`cihaz_nokta`) ve taramada aynı sırayla 3–4 nokta (`tarama_nokta`) verin.
+- `temas yonu`, cihazdan kulağa doğru bakan vektördür. Bir **Vector 2Pt** bileşeni ile değiştirilebilir.
+- Slider'lar `pitch`, `bosluk`, `duvar`, `sarma_aci` ve `doldur_mm` değerlerini ayarlar. Oynarken `calistir`'ı False yapın, sonra True'ya geri alın.
+- KILIF 3, en az destek gerektiren yönü bulur ve `kaydet` True ise STL'i `dosya` panelindeki yola yazar.
 
-1. Repoyu klonlayın veya indirin. `grasshopper/` klasöründeki `gh_kopru.py` ile kökteki `kilif_uret.py` aynı klasörde olmalı: `kilif_uret.py`yi `grasshopper/` içine kopyalayın ya da `klasor` girdisine repo kökünü verip `gh_kopru.py`yi köke kopyalayın. Kolay yol: `python3 grasshopper/hazirla.py` ikisini `grasshopper/` içinde toplar.
-2. Grasshopper'ı açın. **Maths › Script › Script** bileşenini 3 kez yerleştirin.
-3. Her birine çift tıklayın, dili **Python 3** seçin ve sırayla `gh_1_hizala.py`, `gh_2_kilif.py`, `gh_3_disa_aktar.py` içeriğini yapıştırın.
-4. Girdi ve çıktıları her betiğin başındaki tabloya göre ekleyin. Bunun için bileşeni zoom'layıp **+** ile ekleyin, sonra sağ tıklayarak adı, **Type hint**'i (Mesh, Vector3d, Point3d, float, bool, str) ve listelerde **List Access**'i ayarlayın. Adlar tablodakiyle birebir aynı olmalı.
-5. Bağlantılar:
-   - `klasor`: Panel'e klasör yolunu yazıp üç bileşene de bağlayın.
-   - `tarama` / `cihaz`: Mesh parametresine sağ tıklayıp **Set one Mesh** ile Rhino'dan seçin.
-   - KILIF 1'in `hizali_cihaz` ve `yon_n` çıktılarını KILIF 2'ye bağlayın.
-   - KILIF 2'ye bir **Boolean Toggle** (`calistir`) ve isteğe bağlı slider'lar bağlayın.
-   - KILIF 2'nin `kilif` çıktısını KILIF 3'e bağlayın. KILIF 3'e **File Path** (`dosya`) ve **Button** (`kaydet`) ekleyin.
+## Bileşenler
 
-## Kullanım
+| Bileşen | Dosya | Görev |
+|---|---|---|
+| KILIF 1 HIZALA | `gh_1_hizala.py` | Hizalama, temas yönü, isteğe bağlı oturtma |
+| KILIF 2 URET | `gh_2_kilif.py` | Kılıf geometrisi ve rapor (önbellekli) |
+| KILIF 3 BASKI + STL | `gh_3_disa_aktar.py` | Baskı yönü ve STL çıktısı |
+| ortak | `gh_kopru.py` | Rhino ile trimesh arasında dönüşüm |
 
-- **Veriyi Rhino'ya alma:** Rhino 8 SolidWorks dosyalarını doğrudan içe aktarabiliyor (*Import › .sldprt/.sldasm*). Tarama SolidWorks'te graphics body olarak duruyorsa içe gelmeyebilir. Öyle olursa SolidWorks'ten STL alıp onu import edin. Belge biriminin mm olmasına gerek yok, dönüşümü bileşenler yapıyor.
-- **Hizalama:**
-  - Cihaz montajda zaten doğru yerdeyse nokta vermeyin.
-  - Yeni bir taramada cihaz başka yerdeyse, cihaz üzerinde 3–4 nokta ve taramada aynı sırayla karşılık gelen noktaları seçip `cihaz_nokta` / `tarama_nokta` girdilerine verin. Noktaları *Set multiple Points* ile, mesh'e Osnap › Point/Vertex açıkken seçebilirsiniz. Hizalama hatası `bilgi` çıktısında RMS olarak görünür.
-  - `yon` girdisini boş bırakırsanız temas yönü otomatik tahmin edilir. Kesin sonuç için cihazdan cilde doğru bir vektör verin (Vector 2Pt ile iki nokta arasından).
-- **Kılıf üretme:**
-  - Hızlı denemelerde `pitch` = 0.4 kullanın (yaklaşık 10–20 sn). Son çıktı için 0.2–0.25 uygun (30–90 sn).
-  - `calistir` True olduğunda hesap yapılıyor. Sonuç önbelleğe alındığı için parametre değişmedikçe yeniden hesaplanmıyor. Slider'ları oynatırken `calistir`'ı False tutun.
-- **Baskı:** KILIF 3, kılıfı en az destek gerektiren yöne çevirip tablaya (z=0) oturtuyor. `kaydet` butonu STL yazıyor.
+## Tanımı sıfırdan kurmak
 
-## Test durumu
+`tanimi_kur.py` tüm bileşenleri, girdileri ve bağlantıları otomatik oluşturur, ardından `.gh` olarak kaydeder. Rhino komut satırında şunu çalıştırın:
 
-Rhino bu ortamda bulunmadığı için bileşenleri sahte bir Rhino API'siyle uçtan uca test ettim. Hizala, Üret (önbellek dahil) ve STL yazma adımları komut satırı sürümüyle aynı sonucu verdi: 3027 mm³, watertight, yuva boşluğu 0.20 mm. Gerçek Rhino'da ilk çalıştırmada paket kurulumu veya girdi tipleriyle ilgili bir hata çıkarsa hata mesajını iletin.
+`_-RunPythonScript "…/grasshopper/tanimi_kur.py"`
+
+Betik, kökte `Kulak tarama` ve `Cihaz SONNET2` adlı mesh'leri içeren `IE416_kilif_sonuc.3dm` dosyasını bekler.

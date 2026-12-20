@@ -30,6 +30,10 @@ from scipy import ndimage
 
 DEFAULTS = {
     "units": "auto",              # auto | mm | m | cm
+    "mode": "directional",        # directional (tek yonlu kopru) | offset (yonsuz bosluk doldurma)
+    "gap_fill_mm": 6.0,           # offset: cihaz-cilt arasi bu mesafeye kadar olan bosluk doldurulur
+    "wrap_reach_mm": 8.0,         # offset: cihazin cilde bu mesafedeki kismi duvarla sarilir
+    "wrap_angle_deg": 100.0,      # offset: temas yonunden bu aciya kadar sarilir (90 = yari, >90 snap; 180 = tam kilif)
     "contact_dir": "auto",        # cihazdan cilde dogru yon [x,y,z] (hizalama sonrasi koordinatta) ya da "auto"
     "alignment": {"mode": "as_is"},   # as_is | matrix | landmarks
     "settle": {"enabled": True, "gap_mm": None},  # cihaz-cilt arasi en kucuk mesafe; None = clearance + wall (taban kalinligi)
@@ -39,6 +43,7 @@ DEFAULTS = {
     "wrap": 0.62,                 # cihaz kalinliginin ne kadari sarilsin (0.5 = ekvator; ustu snap)
     "bridge_max_mm": 12.0,        # cilde dogru kopru en fazla bu kadar uzar (taramada delik varsa)
     "skin_offset_mm": 0.0,        # >0: kopru cilde bu kadar bosluk birakir (yumusak dolgu icin)
+    "bridge_only_where_skin": True,  # kopru sadece bridge_max icinde cilde ulasan kolonlarda
     "smooth_sigma_vox": 1.0,      # kenar yuvarlatma
     "min_feature_mm": 0.8,        # bundan ince kanat/cikintilar (cilde teget sivri kenarlar) temizlenir
     "taubin_iters": 10,
@@ -169,6 +174,25 @@ def occupancy_closed(mesh, origin, pitch, shape):
     occ[tuple(ijk.T)] = True
     return ndimage.binary_fill_holes(occ)
 
+def safe_simplify(m, faces):
+    """Gerekirse sadelestir; fast_simplification yoksa/calismazsa (or. Rhino'nun Python 3.9'u) oldugu gibi birak."""
+    if len(m.faces) <= faces:
+        return m
+    try:
+        return m.simplify_quadric_decimation(face_count=faces)
+    except Exception:
+        return m
+
+def largest_body(m):
+    """Marching cubes sonrasi kopan minik parcalari at, en buyuk govdeyi tut."""
+    parts = m.split(only_watertight=False)
+    if len(parts) > 1:
+        m = max(parts, key=lambda q: abs(q.volume) if q.is_watertight else q.area * 1e-3)
+    m.fix_normals()
+    if m.volume < 0:
+        m.invert()
+    return m
+
 def cav_ring(dist_out, c, t):
     # cihaz etrafindaki asil duvar opening ile asinmasin
     return dist_out <= c + t
@@ -204,8 +228,11 @@ def build_shell(scan_w, device_w, cfg, n):
 
     z = (np.arange(shape[2]) * p + roi_lo[2])[None, None, :]
     zmin, zmax = lo[2], hi[2]
+    col_has_skin = (blocked & (z <= zmax + cfg["bridge_max_mm"] + p)).any(axis=2)
     bridge = beyond & ~blocked & (z <= zmax + cfg["bridge_max_mm"])
-    col_has_skin = blocked.any(axis=2)
+    if cfg.get("bridge_only_where_skin", True):
+        # cilde ulasamayan kolonlarda kopru yapma (bosluga uzanan plaka olusmasin)
+        bridge &= col_has_skin[:, :, None]
     leak = (outer.any(axis=2) & ~col_has_skin).sum() / max(outer.any(axis=2).sum(), 1)
 
     # sarma kesimi kolon bazinda: her (x,y) kolonunda cihazin o noktadaki kalinligina gore
@@ -273,7 +300,7 @@ def build_shell(scan_w, device_w, cfg, n):
     band = (np.abs(dist_out - c) <= 2.0 * p) & (ndimage.binary_dilation(shell, iterations=3) | cav)
     bi = np.argwhere(band)
     if len(bi):
-        dq = dev if len(dev.faces) <= 30000 else dev.simplify_quadric_decimation(face_count=30000)
+        dq = safe_simplify(dev, 60000)
         pts = bi * p + roi_lo
         cpd, dd, tidd = closest_chunked(dq, pts)
         sd = np.einsum("ij,ij->i", pts - cpd, dq.face_normals[tidd])
@@ -300,15 +327,110 @@ def build_shell(scan_w, device_w, cfg, n):
     out = trimesh.Trimesh(verts, faces[:, ::-1], process=True)
     if cfg["taubin_iters"]:
         trimesh.smoothing.filter_taubin(out, iterations=cfg["taubin_iters"])
-    out.fix_normals()
-    if out.volume < 0:
-        out.invert()
+    out = largest_body(out)
     Ti = np.eye(4); Ti[:3, :3] = R.T
     out.apply_transform(Ti)
     stats = {"grid": list(map(int, shape)), "vents": n_vents,
              "min_wall_mm_p2": round(min_wall, 2),
              "columns_without_skin_frac": round(float(leak), 3),
              "skin_contact_area_mm2": round(float((np.diff(blocked.astype(np.int8), axis=2) > 0)[ (solid[:, :, :-1]) ].sum() * p * p), 1)}
+    return out, stats
+
+# ---------------------------------------------------------------- 3-5b) yonsuz (offset) kilif
+def build_shell_offset(scan, dev, cfg, n=None):
+    """Yon gerektirmeyen kilif: cihaz ile cilt arasindaki bosluk, iki yuzeye olan mesafelerin
+    toplami ile bulunur (d_cihaz + d_cilt <= gap_fill_mm). Kivrik cihazlarda ve ince kulak
+    kepcesi taramalarinda tek yonlu uzatmadan daha dogru. Sarma: cihazin cilde 'wrap_reach_mm'
+    mesafedeki kismi duvarla sarilir (yarim kalinligi gecerse snap alt-kesiti olusur)."""
+    from skimage import measure
+    p = cfg["pitch_mm"]; c = cfg["clearance_mm"]; t = cfg["wall_mm"]
+    G = cfg["gap_fill_mm"]; Rw = cfg["wrap_reach_mm"]
+    lo, hi = dev.bounds
+    m = max(G, Rw) + t + 2
+    roi_lo = lo - m; roi_hi = hi + m
+    keep = np.all((scan.triangles_center > roi_lo - 2) & (scan.triangles_center < roi_hi + 2), 1)
+    if not keep.any():
+        raise ValueError("tarama cihazin yakininda degil (hizalamayi kontrol edin)")
+    sc = scan.submesh([np.where(keep)[0]], append=True)
+    shape = tuple(np.ceil((roi_hi - roi_lo) / p).astype(int) + 1)
+    log(f"izgara {shape} = {np.prod(shape)/1e6:.1f} M voksel, pitch {p} mm (offset modu)")
+    D = occupancy_closed(dev, roi_lo, p, shape)
+    dist_out, idx_d = ndimage.distance_transform_edt(~D, sampling=p, return_indices=True)
+    cav = dist_out <= c
+    outer = dist_out <= c + t
+    S = np.zeros(shape, bool)
+    S[tuple(to_idx(surface_points(sc, p * 0.5), roi_lo, p, shape).T)] = True
+    S &= ~D                                                   # cihazin icindeki tarama yok sayilir
+    d_skin, idx_s = ndimage.distance_transform_edt(~S, sampling=p, return_indices=True)
+    # ayni taraf testi: x, cilt yuzeyinin cihazla ayni tarafinda mi?
+    grid = np.indices(shape, dtype=np.int32)
+    v1 = (grid - idx_s).astype(np.float32)                    # en yakin cilt -> x
+    v2 = (idx_d[:, idx_s[0], idx_s[1], idx_s[2]] - idx_s).astype(np.float32)  # en yakin cilt -> ona en yakin cihaz
+    del grid
+    same = (np.einsum("i...,i...->...", v1, v2) > 0) | (d_skin <= p)
+    # sarma acisi: x'in en yakin cihaz noktasindan bakis yonu ile temas yonu n arasindaki aci
+    ang_ok = np.ones(shape, bool)
+    if n is not None and cfg.get("wrap_angle_deg", 180) < 180:
+        nn = np.asarray(n, float) / np.linalg.norm(n)
+        proj = np.zeros(shape, np.float32); nrm2 = np.zeros(shape, np.float32)
+        for a in range(3):
+            ar = np.arange(shape[a], dtype=np.float32).reshape([-1 if k == a else 1 for k in range(3)])
+            wa = ar - idx_d[a].astype(np.float32)
+            proj += wa * np.float32(nn[a]); nrm2 += wa * wa
+            del wa
+        ang_ok = proj >= np.float32(np.cos(np.radians(cfg["wrap_angle_deg"]))) * (np.sqrt(nrm2) + 1e-6)
+        del proj, nrm2
+    del v1, v2, idx_d
+    filler = (dist_out + d_skin <= G) & same & ~D
+    wall = outer & (d_skin <= Rw) & same
+    shell = (filler | wall) & ~cav & same & ang_ok
+    # ince kanat temizligi + en buyuk bilesen
+    rr = int(round(cfg["min_feature_mm"] / 2 / p))
+    if rr > 0:
+        ball = ndimage.iterate_structure(ndimage.generate_binary_structure(3, 1), rr)
+        shell = ndimage.binary_opening(shell, structure=ball) | (shell & outer)
+    lab, nl = ndimage.label(shell)
+    if nl > 1:
+        sizes = ndimage.sum(shell, lab, range(1, nl + 1))
+        shell = lab == (1 + int(np.argmax(sizes)))
+    dt = ndimage.distance_transform_edt(shell, sampling=p)
+    ridge = (dt == ndimage.maximum_filter(dt, size=3)) & shell & (dt > 0)
+    thick = 2 * dt[ridge]
+    min_wall = float(np.percentile(thick, 2)) if len(thick) else 0.0
+    pad = 2
+    sh = np.pad(shell, pad)
+    sdf = ndimage.distance_transform_edt(~sh) - ndimage.distance_transform_edt(sh)
+    sdf = ndimage.gaussian_filter(sdf.astype(np.float32), cfg["smooth_sigma_vox"])
+    # cihaz yuvasi: tam mesafe
+    band = (np.abs(dist_out - c) <= 2.0 * p) & ndimage.binary_dilation(shell, iterations=3)
+    bi = np.argwhere(band)
+    if len(bi):
+        dq = safe_simplify(dev, 60000)
+        pts = bi * p + roi_lo
+        cpd, dd, tidd = closest_chunked(dq, pts)
+        sd = np.einsum("ij,ij->i", pts - cpd, dq.face_normals[tidd])
+        sign = np.where(np.abs(sd) > 1e-4, np.sign(sd), np.where(dist_out[tuple(bi.T)] > 0, 1.0, -1.0))
+        sub = tuple((bi + pad).T)
+        sdf[sub] = np.maximum(sdf[sub], (c - sign * dd) / p)
+    # cilt yuzeyi: tam mesafe, isaret = ayni taraf testi
+    band2 = (d_skin <= 3 * p) & ndimage.binary_dilation(shell, iterations=3)
+    bi2 = np.argwhere(band2)
+    if len(bi2):
+        pts2 = bi2 * p + roi_lo
+        _, dsk, _ = closest_chunked(sc, pts2)
+        sgn = np.where(same[tuple(bi2.T)], -1.0, 1.0)            # +: cildin otesi
+        sub2 = tuple((bi2 + pad).T)
+        sdf[sub2] = np.maximum(sdf[sub2], (sgn * dsk + cfg["skin_offset_mm"]) / p)
+    verts, faces, _, _ = measure.marching_cubes(sdf, 0.0, allow_degenerate=False)
+    verts = (verts - pad) * p + roi_lo
+    out = trimesh.Trimesh(verts, faces[:, ::-1], process=True)
+    if cfg["taubin_iters"]:
+        trimesh.smoothing.filter_taubin(out, iterations=cfg["taubin_iters"])
+    out = largest_body(out)
+    # cilde gomulu cihaz hacmi (montajda cihaz taramanin icine giriyorsa)
+    stats = {"grid": list(map(int, shape)), "vents": 0, "min_wall_mm_p2": round(min_wall, 2),
+             "columns_without_skin_frac": 0.0,
+             "skin_contact_area_mm2": round(float((shell & (d_skin <= p)).sum() * p * p), 1)}
     return out, stats
 
 # ---------------------------------------------------------------- 6) kontroller
@@ -326,12 +448,23 @@ def best_orientation(mesh, overhang_deg):
     return res
 
 def device_gap(shell, device):
+    """Cihaz-yuva boslugu: girisim hacmi (boolean, guvenilir) + yuzey mesafeleri."""
     pts = device.sample(4000, return_index=False)
-    q = trimesh.proximity.ProximityQuery(shell)
-    d = q.signed_distance(pts)  # >0 = kilifin icinde (girisim)
-    near = np.abs(d) < 1.0          # sadece kilifin sardigi bolge
+    _, dist, _ = closest_chunked(shell, pts, chunk=1000)
+    near = dist < 1.0
     cover = float(near.mean())
-    return float(-d.max()), float(np.median(-d[near])) if near.any() else float("nan"), cover
+    inter = 0.0
+    try:
+        import manifold3d as mf
+        M = lambda t: mf.Manifold(mf.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
+                                         tri_verts=np.asarray(t.faces, np.uint32)))
+        inter = float((M(shell) ^ M(device)).volume())
+    except Exception:
+        pass
+    gmin = float(dist[near].min()) if near.any() else float("nan")
+    if inter > 0.5:
+        gmin = -gmin
+    return gmin, float(np.median(dist[near])) if near.any() else float("nan"), cover, inter
 
 def preview(scan, dev, shell, path, n):
     import matplotlib; matplotlib.use("Agg")
@@ -413,8 +546,11 @@ def shell_step(scan, dev, n, cfg, align_info=None):
     """ADIM 2: kilif uretimi + olcumler. Hizalanmis cihaz ve temas yonu ile calisir."""
     t0 = time.time()
     n = np.asarray(n, float); n = n / np.linalg.norm(n)
-    shell, stats = build_shell(scan, dev, cfg, n)
-    gap_min, gap_med, cover = device_gap(shell, dev)
+    if cfg.get("mode", "directional") == "offset":
+        shell, stats = build_shell_offset(scan, dev, cfg, n)
+    else:
+        shell, stats = build_shell(scan, dev, cfg, n)
+    gap_min, gap_med, cover, inter = device_gap(shell, dev)
     vol = float(shell.volume)
     orient = best_orientation(shell, cfg["overhang_deg"])
     report = {
@@ -428,6 +564,7 @@ def shell_step(scan, dev, n, cfg, align_info=None):
             "device_clearance_min_mm": round(gap_min, 3),
             "device_clearance_median_mm": round(gap_med, 3),
             "device_surface_covered_frac": round(cover, 2),
+            "device_interference_mm3": round(inter, 2),
             **stats,
         },
         "print_orientation": {"best_up_axis": orient[0][1],
@@ -437,7 +574,7 @@ def shell_step(scan, dev, n, cfg, align_info=None):
     }
     warn = []
     if not shell.is_watertight: warn.append("kilif watertight degil")
-    if gap_min < -0.05: warn.append(f"cihaz kilifa {-gap_min:.2f} mm giriyor (clearance/pitch artirin)")
+    if inter > 0.5: warn.append(f"cihaz kilifla {inter:.1f} mm3 cakisiyor (clearance/pitch artirin)")
     if stats["min_wall_mm_p2"] < 0.8: warn.append("ince duvar bolgeleri var (<0.8 mm)")
     if stats["columns_without_skin_frac"] > 0.2: warn.append("cihaz izdusumunun buyuk kismi taramada cilde ulasmiyor (contact_dir / tarama kapsamini kontrol edin)")
     report["warnings"] = warn

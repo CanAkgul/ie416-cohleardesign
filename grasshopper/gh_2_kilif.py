@@ -1,5 +1,5 @@
 #! python3
-# r: numpy, scipy, trimesh, rtree, scikit-image, fast_simplification
+# r: numpy, scipy, trimesh, rtree, scikit-image, manifold3d
 """
 KILIF 2 - URET   (Grasshopper > Script bileseni, dil: Python 3, Rhino 8)
 
@@ -19,6 +19,9 @@ GIRDILER:
   delik           bool       item   havalandirma delikleri (True)
   delik_cap       float      item   mm (1.6)
   delik_aralik    float      item   mm (3.6)
+  mod             str        item   (istege bagli) "offset" (onerilen, kivrik cihaz/gercek kulak) veya "directional"
+  sarma_aci       float      item   (istege bagli, offset) temas yonunden sarma acisi derece (100)
+  doldur_mm       float      item   (istege bagli, offset) cihaz-cilt arasi doldurulan en buyuk bosluk mm (6)
 
 CIKTILAR:
   kilif           Mesh       baskiya hazir kilif (watertight)
@@ -43,6 +46,12 @@ overrides = {
     "wrap": v(sarma, 0.62), "bridge_max_mm": v(kopru_max, 12.0), "skin_offset_mm": v(cilt_payi, 0.0),
     "vents": {"enabled": v(delik, True), "diameter_mm": v(delik_cap, 1.6), "spacing_mm": v(delik_aralik, 3.6)},
 }
+g = globals()
+overrides["mode"] = g.get("mod") or "offset"
+overrides["wrap_angle_deg"] = v(g.get("sarma_aci"), 100.0)
+overrides["gap_fill_mm"] = v(g.get("doldur_mm"), 6.0)
+if overrides["mode"] == "offset":
+    overrides.update({"pitch_mm": v(pitch, 0.3), "min_feature_mm": 1.2, "smooth_sigma_vox": 1.3, "taubin_iters": 15})
 n = K.vec_to_np(yon_n)
 if n is None:
     raise ValueError("yon_n bos: KILIF 1'in yon_n ciktisini baglayin")
@@ -57,7 +66,14 @@ elif calistir:
     cfg = KU.make_cfg(overrides)
     scan_tm = K.rh_to_tm(tarama, s)
     dev_tm = K.rh_to_tm(hizali_cihaz, s)
-    shell_tm, report = KU.shell_step(scan_tm, dev_tm, n, cfg)
+    try:
+        shell_tm, report = KU.shell_step(scan_tm, dev_tm, n, cfg)
+    except Exception:
+        import traceback, os
+        tb = traceback.format_exc()
+        if klasor:
+            open(os.path.join(klasor, "hata_log.txt"), "w", encoding="utf-8").write(tb)
+        raise
     kilif = K.tm_to_rh(shell_tm, s)
     cache.clear()                     # bellegi sismesin: yalniz son sonuc
     cache[key] = (kilif, report)

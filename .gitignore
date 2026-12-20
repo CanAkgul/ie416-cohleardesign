@@ -8,3 +8,6 @@ grasshopper/kilif_uret.py
 *.sldprt
 *.sldasm
 .DS_Store
+grasshopper/kur_log.txt
+grasshopper/hata_log.txt
+*.3dmbak
