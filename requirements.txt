@@ -3,6 +3,5 @@ scipy
 trimesh
 rtree
 scikit-image
+networkx
 manifold3d
-fast_simplification
-matplotlib

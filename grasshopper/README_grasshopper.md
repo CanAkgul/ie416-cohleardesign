@@ -1,35 +1,27 @@
-# Rhino 8 + Grasshopper
+# Grasshopper tanımı: `IE416_v8_kilif.gh`
 
-Bu akış **Rhino 8** gerektirir. Bileşenler Python 3 (CPython 3.9) ile çalışıyor. Her bileşenin başındaki `# r:` satırı numpy, scipy, trimesh, rtree, scikit-image ve manifold3d paketlerini ilk açılışta otomatik kurar; bu birkaç dakika sürebilir.
+Rhino 8 (Python 3 bileşenleri) gerekir. Kulak taraması, büyük kancalı SONNET 2, kulak kalıp bloğu ve
+kodun tamamı dosyanın içinde gömülü; dosyayı açmanız yeterli.
 
-## Hazır tanımı açma
+![Grasshopper tanımı](../gorseller/grasshopper_tanim.jpg)
 
-1. Repoyu indirin. Ardından `python grasshopper/hazirla.py` çalıştırın ya da kökteki `kilif_uret.py` dosyasını `grasshopper/` içine kopyalayın.
-2. Rhino 8'i açın, Grasshopper'dan **File › Open** ile `grasshopper/IE416_kilif_tanimi.gh` dosyasını açın.
-3. Soldaki `klasor` panelindeki yolu kendi `grasshopper/` klasörünüzün tam yolu ile değiştirin.
-4. Tarama ve SONNET2 mesh'leri tanımın içinde gömülü olarak gelir. `calistir` True olduğu için kılıf yaklaşık 25 saniyede viewport'ta görünür.
+## Bileşenler (soldan sağa)
 
-## Yeni bir tarama veya cihaz ile kullanma
-
-- `Kulak tarama` ve `Cihaz SONNET2` parametrelerine sağ tıklayıp **Set one Mesh** ile Rhino'dan yeni mesh'i seçin.
-- Cihaz taramaya göre yanlış yerdeyse KILIF 1'e cihaz üzerinde 3–4 nokta (`cihaz_nokta`) ve taramada aynı sırayla 3–4 nokta (`tarama_nokta`) verin.
-- `temas yonu`, cihazdan kulağa doğru bakan vektördür. Bir **Vector 2Pt** bileşeni ile değiştirilebilir.
-- Slider'lar `pitch`, `bosluk`, `duvar`, `sarma_aci` ve `doldur_mm` değerlerini ayarlar. Oynarken `calistir`'ı False yapın, sonra True'ya geri alın.
-- KILIF 3, en az destek gerektiren yönü bulur ve `kaydet` True ise STL'i `dosya` panelindeki yola yazar.
-
-## Bileşenler
-
-| Bileşen | Dosya | Görev |
+| Bileşen | Ne yapar | Süre |
 |---|---|---|
-| KILIF 1 HIZALA | `gh_1_hizala.py` | Hizalama, temas yönü, isteğe bağlı oturtma |
-| KILIF 2 URET | `gh_2_kilif.py` | Kılıf geometrisi ve rapor (önbellekli) |
-| KILIF 3 BASKI + STL | `gh_3_disa_aktar.py` | Baskı yönü ve STL çıktısı |
-| ortak | `gh_kopru.py` | Rhino ile trimesh arasında dönüşüm |
+| **V8 0 KOD** | Kılıf kodunun tamamını (kilif_uret, kilif_besik, kulak_yolu, kilif_eyer, gh_kopru, v8_akis) içinde taşır, diğer bileşenler buradan okur | anında |
+| **V8 1 YERLESTIR** | Büyük kancalı cihazı kulaktaki yerine koyar (`konum` = 4x4 matris, mm) | anında |
+| **V8 2 KILIF URET** | v8 kılıfını üretir. Ayarlar: `pitch` 0,35, `duvar` 1,8, `bosluk` 0,2, `cilt_payi` 0,3 mm | 1-2 dk |
+| **V8 3 KALINLASTIR** | İnce boyunları bulup kalınlaştırır, cihaz yuvasına dokunmaz. `nokta_1`, `nokta_2` boşsa yerleri kendisi bulur | yaklaşık 1 dk |
+| **V8 4 BASKI + STL** | Kılıfı en az destek isteyen yöne çevirir, `kaydet` True ise **"STL dosyasi"** yoluna yazar | anında |
 
-## Tanımı sıfırdan kurmak
+Aynı girdilerle tekrar hesaplamaz (sonuç Rhino oturumunda saklanır), ayar değişince yeniden hesaplar.
 
-`tanimi_kur.py` tüm bileşenleri, girdileri ve bağlantıları otomatik oluşturur, ardından `.gh` olarak kaydeder. Rhino komut satırında şunu çalıştırın:
+## Notlar
 
-`_-RunPythonScript "…/grasshopper/tanimi_kur.py"`
-
-Betik, kökte `Kulak tarama` ve `Cihaz SONNET2` adlı mesh'leri içeren `IE416_kilif_sonuc.3dm` dosyasını bekler.
+- **"STL dosyasi"** kutusundaki yol tanımın kurulduğu bilgisayara ait. Kendi klasörünüzle değiştirin;
+  klasör yoksa bileşen "Klasor yok" yazar.
+- İlk çalıştırmada Rhino `# r:` satırındaki paketleri kurar; internet gerekir ve birkaç dakika sürebilir.
+- Başka bir kulak ya da cihaz için: Rhino'da yeni meshi ilgili girdiye (tarama / cihaz / blok) bağlayın
+  ve `konum` matrisini yeni yerleşime göre girin.
+- `bilesenler/` klasöründeki .py dosyaları bileşenlerin içindeki kodun kopyasıdır, okumak içindir.
