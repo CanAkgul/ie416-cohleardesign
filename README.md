@@ -14,7 +14,7 @@ cihazı tutan, 3D tarama + CAD + eklemeli imalatla üretilen ergonomik kılıf.
 | | v8 kılıf (final) |
 |---|---|
 | Baskı dosyası | [`sonuc/v8_kilif_baski.stl`](sonuc/v8_kilif_baski.stl) (baskı yönüne çevrilmiş) |
-| Hacim / kütle | 1375 mm³, PLA ile yaklaşık 1,7 g |
+| Hacim / kütle | 1381 mm³, PLA ile 1,71 g (Grasshopper çıktısı 1375 mm³; iki çıktı ortalama 0,01 mm farklı) |
 | Ölçü | 21,9 × 31,1 × 33,1 mm |
 | Mesh | su geçirmez, tek parça |
 
@@ -22,19 +22,30 @@ cihazı tutan, 3D tarama + CAD + eklemeli imalatla üretilen ergonomik kılıf.
 
 ### Oturma testi (hesap, fiziksel deneme yapılmadı)
 
+v2 ve v8, büyük kancalı cihaz için kulakta **aynı konumda** üretildi ve aynı şekilde test edildi.
 Kulak taraması üzerinde cihaz + kılıf için günlük 7 duruşta (dik, öne 45°, arkaya 45°, dışarı 45°,
-yan yatış, sırtüstü, ters) kayma ve düşme hesaplandı. Sürtünme katsayısı μ = 0,15 (kaygan, en kötü durum):
+yan yatış, sırtüstü, ters) kayma ve düşme hesaplandı. μ sürtünme katsayısı; 0,15 kaygan deri (kötü durum).
 
-| | Günlük 7 duruşta yerinde kalma | En fazla kayma |
+| | v2 | v8 (final) |
 |---|---|---|
-| **v8 kılıf (final)** | **7 / 7** | yaklaşık 2 mm (ters duruşta 1,9 mm) |
-| v2 kılıf | 1 / 7 | düşüyor |
-| Kılıfsız | 1 / 7 | düşüyor |
+| Hacim / PLA kütlesi | 1455 mm³ / 1,80 g | 1381 mm³ / 1,71 g |
+| Günlük 7 duruş, μ = 0,30 | 6 / 7 | **7 / 7** |
+| Günlük 7 duruş, μ = 0,15 | 2–4 / 7 (örneklemeye göre) | **7 / 7** |
+| En zayıf duruş | sırtüstü (düşüyor) | ters (en fazla 1,9 mm) |
 
-Sert sarsıntılar: 2g dışarı darbede v8 yerinde kalıyor (1,6 mm). 3g **arkaya** ani sarsıntıda μ = 0,15'te
-düşebiliyor, μ = 0,3'te yerinde kalıyor; 3g yukarı darbede oynuyor ama düşmüyor (en fazla 4,2 mm).
-Satır satır sonuçlar: [`sonuc/oturma_testi_v8.json`](sonuc/oturma_testi_v8.json),
-v2 karşılaştırması: [`sonuc/oturma_testi_v8_v2_karsilastirma.json`](sonuc/oturma_testi_v8_v2_karsilastirma.json).
+Kılıfsız cihaz μ = 0,15'te 7 duruşun yalnız 1'inde yerinde kalıyor.
+
+Sert sarsıntılar: 2g dışarı darbede v8 yerinde kalıyor. 3g **arkaya** ani sarsıntıda μ = 0,15'te
+düşüyor, μ = 0,30'da kalıyor; 3g yukarı darbede oynuyor. Bu yüzden spor için uygun gösterilmemeli.
+
+Sonuç kılıfın üretildiği konuma bağlı: kılıflar biraz farklı ikinci bir konum için üretildiğinde
+μ = 0,15'te v8 7'de 3, v2 7'de 1 geçti. Bir kez üretilmiş v8 ise küçük takma hatalarını tolere ediyor
+(1 mm kaydırma ve 4° döndürme, 8 yönde: 7 duruşun hepsi geçti).
+
+Dosyalar:
+- [`sonuc/oturma_testi_v8.json`](sonuc/oturma_testi_v8.json): final v8, satır satır
+- [`sonuc/v2_ayni_konum/`](sonuc/v2_ayni_konum/): aynı konumda v2 kılıfı ve 4 örneklemenin test çıktıları
+- [`sonuc/oturma_testi_ikinci_konum.json`](sonuc/oturma_testi_ikinci_konum.json): ikinci konumdaki v2 ve v8
 
 Bunlar bilgisayar hesabıdır; kılıf henüz basılıp kulakta denenmedi.
 
@@ -77,7 +88,7 @@ dosya olarak yok; .gh dosyasının içinde gömülü.
 ## Tasarım geçmişi
 
 - **İlk kılıf (offset):** cihazın etrafına sabit kalınlıkta kabuk. Kulakta tutunma zayıftı.
-- **v2:** cilde oturan köprü + cihazı saran kabuk. Hesapta günlük 7 duruşun yalnız 1'inde yerinde kalıyor.
+- **v2:** cihazın iç eğrisini izleyen, iki çift tırnaklı beşik. Cihazı iyi tutuyor ama devrilmeye karşı ön kolu ve dili yok; sırtüstü yatarken düşüyor.
 - **v3 – v7:** kulak kalıp bloğundan eyer, esnek tırnaklar, saran kollar, kısa kollar denendi.
 - **v8:** arka kol kaldırıldı, kısa ön kol + dil. Önce eski cihazla, sonra büyük kancalı cihazla üretildi;
   ince boyunları kalınlaştırılmış hali final tasarım.
