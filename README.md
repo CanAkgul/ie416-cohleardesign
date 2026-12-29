@@ -97,7 +97,8 @@ The enlarged hook is not a MED-EL product.
 ## Repository contents
 
 ```
-grasshopper/IE416_v8_kilif.gh       Final definition: ear scan, processor, ear block and all code embedded
+grasshopper/IE416_v8_kilif.gh       Final definition with the finished shell stored (opens without calculating)
+grasshopper/IE416_v8_kilif_recalculate.gh  Same definition, calculates the shell again (about 3 min)
 grasshopper/bilesenler/             Code of the 4 Python components in the definition (for reading)
 grasshopper/README_grasshopper.md   How to run the definition
 kod/                                The same code as in the definition, as separate .py files
@@ -109,14 +110,26 @@ gorseller/                          Rhino, Grasshopper and on-ear images
 
 ## How to run (Rhino 8)
 
-1. Open Rhino 8, type `Grasshopper`, and open `grasshopper/IE416_v8_kilif.gh`.
-   The scan, the processor and the code are inside the file; no other files are needed. On first use
-   Rhino installs the required Python packages (numpy, scipy, trimesh, scikit-image, networkx, manifold3d).
-2. The full computation takes about 3 minutes (shell generation 1–2 min, thickening about 1 min).
-3. To write the STL, change the path in the **"STL dosyasi"** (STL file) panel to a folder on your computer
-   (the stored path belongs to the computer the definition was built on) and set `kaydet` (save) to True.
-   The Grasshopper output (1375 mm³) differs from the Python output by 0.01 mm on average and by less than
-   0.1 mm over 99% of the surface. The printed file is the Python output (`sonuc/v8_kilif_baski.stl`).
+Two versions of the same definition are in `grasshopper/`:
+
+- `IE416_v8_kilif.gh`: the finished shell is stored inside, so nothing is calculated when it opens.
+- `IE416_v8_kilif_recalculate.gh`: the same definition, which calculates the shell again.
+
+**To look at the result:** download the repository (or the file), then double-click `IE416_v8_kilif.gh`.
+Rhino and Grasshopper start in about half a minute and nothing is calculated. Minimize the Grasshopper
+window to see the ear, the processor and the green shell in Rhino.
+
+**To calculate again:** open `IE416_v8_kilif_recalculate.gh` and set `calistir` (run) to True.
+Rhino does not respond for about 3 minutes (shell generation 1–2 min, thickening about 1 min); wait and do
+not close it. On the first run Rhino installs the required Python packages (numpy, scipy, trimesh,
+scikit-image, networkx, manifold3d), which needs internet and can take a few more minutes.
+
+**To save the STL:** set the path in the **"STL dosyasi"** (STL file) panel to a folder on your computer
+(the stored path belongs to the computer the definition was built on) and set `kaydet` (save) to True.
+
+The scan, the processor and the code are inside both files; no other files are needed. The Grasshopper
+output (1375 mm³) differs from the Python output by 0.01 mm on average and by less than 0.1 mm over 99% of
+the surface. The printed file is the Python output (`sonuc/v8_kilif_baski.stl`).
 
 Details: [`grasshopper/README_grasshopper.md`](grasshopper/README_grasshopper.md).
 

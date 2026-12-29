@@ -1,7 +1,13 @@
-# Grasshopper definition: `IE416_v8_kilif.gh`
+# Grasshopper definition: `IE416_v8_kilif.gh` / `IE416_v8_kilif_recalculate.gh`
 
 Requires Rhino 8 (Python 3 script components). The ear scan, the enlarged-hook SONNET 2, the ear block
 and all of the code are embedded in the file; opening it is enough.
+
+- `IE416_v8_kilif.gh` stores the finished shell. Double-click it: Rhino and Grasshopper open in about half a
+  minute and nothing is calculated. Minimize the Grasshopper window to see the ear, the processor and the
+  green shell in Rhino.
+- `IE416_v8_kilif_recalculate.gh` is the same definition without the stored result. Set `calistir` (run) to
+  True to calculate the shell again. Rhino does not respond for about 3 minutes; wait and do not close it.
 
 ![Grasshopper definition](../gorseller/grasshopper_tanim.jpg)
 
@@ -15,7 +21,7 @@ and all of the code are embedded in the file; opening it is enough.
 | **V8 3 KALINLASTIR** (thicken) | Finds thin necks and thickens them without touching the processor seat. If `nokta_1`, `nokta_2` are empty, it finds the locations itself | about 1 min |
 | **V8 4 BASKI + STL** (print + STL) | Rotates the shell to the orientation needing the least support and, if `kaydet` (save) is True, writes it to the **"STL dosyasi"** path | instant |
 
-Results are cached in the Rhino session, so the same inputs are not computed again; changing a setting recomputes.
+Within a Rhino session results are cached, so the same inputs are not computed again; changing a setting recomputes.
 
 ## Notes
 
