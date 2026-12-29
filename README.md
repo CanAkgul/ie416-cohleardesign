@@ -142,7 +142,7 @@ The ear block comes from SolidWorks, so it is not a separate file in the reposit
 - **v3 – v7:** intermediate trials that changed single features (not part of the final comparison).
 - **v8:** starts from the outline of the SolidWorks block; one pair of clip arms, two front arms along the hook,
   and a rear plate with a tongue between the ear and the head. The version with thickened necks is the final design.
-- **Processor:** SONNET 2 was redrawn in SolidWorks from a dimensioned drawing, then the hook was enlarged
-  so that its opening (about 16 mm) matches the 22 mm root of this ear.
+- **Processor:** SONNET 2 was redrawn in SolidWorks from a dimensioned drawing, then the hook was enlarged:
+  its opening was about 16 mm, narrower than the 22 mm root of this ear, and is now about 22 mm.
 
 ![Enlarged-hook processor](gorseller/gorunumler_buyuk_kanca.png)
