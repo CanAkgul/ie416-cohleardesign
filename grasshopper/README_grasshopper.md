@@ -1,27 +1,27 @@
-# Grasshopper tanımı: `IE416_v8_kilif.gh`
+# Grasshopper definition: `IE416_v8_kilif.gh`
 
-Rhino 8 (Python 3 bileşenleri) gerekir. Kulak taraması, büyük kancalı SONNET 2, kulak kalıp bloğu ve
-kodun tamamı dosyanın içinde gömülü; dosyayı açmanız yeterli.
+Requires Rhino 8 (Python 3 script components). The ear scan, the enlarged-hook SONNET 2, the ear block
+and all of the code are embedded in the file; opening it is enough.
 
-![Grasshopper tanımı](../gorseller/grasshopper_tanim.jpg)
+![Grasshopper definition](../gorseller/grasshopper_tanim.jpg)
 
-## Bileşenler (soldan sağa)
+## Components (left to right)
 
-| Bileşen | Ne yapar | Süre |
+| Component | What it does | Time |
 |---|---|---|
-| **V8 0 KOD** | Kılıf kodunun tamamını (kilif_uret, kilif_besik, kulak_yolu, kilif_eyer, gh_kopru, v8_akis) içinde taşır, diğer bileşenler buradan okur | anında |
-| **V8 1 YERLESTIR** | Büyük kancalı cihazı kulaktaki yerine koyar (`konum` = 4x4 matris, mm) | anında |
-| **V8 2 KILIF URET** | v8 kılıfını üretir. Ayarlar: `pitch` 0,35, `duvar` 1,8, `bosluk` 0,2, `cilt_payi` 0,3 mm | 1-2 dk |
-| **V8 3 KALINLASTIR** | İnce boyunları bulup kalınlaştırır, cihaz yuvasına dokunmaz. `nokta_1`, `nokta_2` boşsa yerleri kendisi bulur | yaklaşık 1 dk |
-| **V8 4 BASKI + STL** | Kılıfı en az destek isteyen yöne çevirir, `kaydet` True ise **"STL dosyasi"** yoluna yazar | anında |
+| **V8 0 KOD** (code) | Holds all shell code (kilif_uret, kilif_besik, kulak_yolu, kilif_eyer, gh_kopru, v8_akis); the other components load it from here | instant |
+| **V8 1 YERLESTIR** (place) | Places the enlarged-hook processor in its position on the ear (`konum` = 4x4 matrix, mm) | instant |
+| **V8 2 KILIF URET** (generate shell) | Generates the v8 shell. Settings: `pitch` 0.35, `duvar` (wall) 1.8, `bosluk` (clearance) 0.2, `cilt_payi` (skin offset) 0.3 mm | 1–2 min |
+| **V8 3 KALINLASTIR** (thicken) | Finds thin necks and thickens them without touching the processor seat. If `nokta_1`, `nokta_2` are empty, it finds the locations itself | about 1 min |
+| **V8 4 BASKI + STL** (print + STL) | Rotates the shell to the orientation needing the least support and, if `kaydet` (save) is True, writes it to the **"STL dosyasi"** path | instant |
 
-Aynı girdilerle tekrar hesaplamaz (sonuç Rhino oturumunda saklanır), ayar değişince yeniden hesaplar.
+Results are cached in the Rhino session, so the same inputs are not computed again; changing a setting recomputes.
 
-## Notlar
+## Notes
 
-- **"STL dosyasi"** kutusundaki yol tanımın kurulduğu bilgisayara ait. Kendi klasörünüzle değiştirin;
-  klasör yoksa bileşen "Klasor yok" yazar.
-- İlk çalıştırmada Rhino `# r:` satırındaki paketleri kurar; internet gerekir ve birkaç dakika sürebilir.
-- Başka bir kulak ya da cihaz için: Rhino'da yeni meshi ilgili girdiye (tarama / cihaz / blok) bağlayın
-  ve `konum` matrisini yeni yerleşime göre girin.
-- `bilesenler/` klasöründeki .py dosyaları bileşenlerin içindeki kodun kopyasıdır, okumak içindir.
+- The path in the **"STL dosyasi"** (STL file) panel belongs to the computer the definition was built on.
+  Replace it with your own folder; if the folder does not exist, the component reports "Klasor yok" (folder not found).
+- On first run Rhino installs the packages listed on the `# r:` line; this needs internet and can take a few minutes.
+- For another ear or processor: connect the new mesh to the matching input (scan / processor / block) in Rhino
+  and enter the `konum` matrix for the new placement.
+- The .py files in `bilesenler/` are copies of the code inside the components, for reading.

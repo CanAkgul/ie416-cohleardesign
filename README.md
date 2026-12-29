@@ -1,140 +1,148 @@
-# IE416 – Koklear implant için kişiye özel kılıf (büyük kancalı SONNET 2 + v8 kılıf)
+# IE416 – Customized cochlear implant shell (enlarged-hook SONNET 2 + shell v8)
 
-BTE tipi koklear implant işlemcisi (SONNET 2 tasarımı) ile kullanıcının kulak arkası arasına oturan,
-cihazı tutan, 3D tarama + CAD + eklemeli imalatla üretilen ergonomik kılıf.
+An ergonomic, one-piece shell that sits between a behind-the-ear (BTE) cochlear implant processor
+(SONNET 2 design) and the wearer's ear, made with 3D scanning, CAD and additive manufacturing.
 
-**Final tasarım:** kancası büyütülmüş SONNET 2 (kanca 6 mm öne alındı, genişlik 43 mm) ve ona göre
-üretilen, ince yerleri kalınlaştırılmış **v8 kılıf**. Bütün akış tek bir Grasshopper tanımında:
-[`grasshopper/IE416_v8_kilif.gh`](grasshopper/IE416_v8_kilif.gh).
+**Final design:** a SONNET 2 model with an enlarged hook (hook tip moved 6 mm forward, width 43 mm) and
+the **v8 shell** generated for it, with its thinnest necks locally thickened. The whole workflow is in one
+Grasshopper definition: [`grasshopper/IE416_v8_kilif.gh`](grasshopper/IE416_v8_kilif.gh).
 
-![Rhino görünümü](gorseller/rhino_gorunum.jpg)
+File and folder names are in Turkish: *kılıf* = shell, *cihaz* = processor, *kulak* = ear,
+*sonuç* = results, *görseller* = images, *kod* = code, *baskı* = print.
 
-## Sonuç
+![Rhino view](gorseller/rhino_gorunum.jpg)
 
-| | v8 kılıf (final) |
+## Results
+
+| | Shell v8 (final) |
 |---|---|
-| Baskı dosyası | [`sonuc/v8_kilif_baski.stl`](sonuc/v8_kilif_baski.stl): basılan ve raporda anlatılan kılıf |
-| Hacim / kütle | 1381 mm³, katı PLA ile 1,71 g |
-| Ölçü (takılı yönde) | 34,1 × 32,4 × 15,2 mm |
-| Oturma boşluğu | ortanca 0,33 mm (hedef 0,2 ± 0,1 mm, biraz üstünde) |
-| Mesh | su geçirmez, tek parça |
+| Print file | [`sonuc/v8_kilif_baski.stl`](sonuc/v8_kilif_baski.stl): the shell that was printed and described in the report |
+| Volume / mass | 1381 mm³, 1.71 g as solid PLA |
+| Size (wearing direction) | 34.1 × 32.4 × 15.2 mm |
+| Seat clearance | median 0.33 mm (target 0.2 ± 0.1 mm, slightly above) |
+| Mesh | watertight, one body |
 
-![v8 kılıf kulakta](gorseller/v8_kalin_kulakta.png)
+![Shell v8 on the ear scan](gorseller/v8_kalin_kulakta.png)
 
-### Oturma testi (hesap)
+### Posture calculation
 
-v2 ve v8, büyük kancalı cihaz için kulakta **aynı konumda** üretildi ve aynı şekilde test edildi.
-Kulak taraması üzerinde cihaz + kılıf için günlük 7 duruşta (dik, öne 45°, arkaya 45°, dışarı 45°,
-yan yatış, sırtüstü, ters) kayma ve düşme hesaplandı. μ sürtünme katsayısı; 0,15 kaygan deri (kötü durum).
+Shells v2 and v8 were generated for the enlarged-hook processor **in the same position** on the ear and
+tested the same way. A quasi-static calculation estimates the shift of shell + processor on the ear scan
+in 7 everyday postures (upright, tilted forward 45°, backward 45°, outward 45°, lying on the side,
+lying on the back, upside down). μ is the friction coefficient; 0.15 is slippery skin (worst case).
 
 | | v2 | v8 (final) |
 |---|---|---|
-| Hacim / PLA kütlesi | 1455 mm³ / 1,80 g | 1381 mm³ / 1,71 g |
-| Günlük 7 duruş, μ = 0,30 | 6 / 7 | **7 / 7** |
-| Günlük 7 duruş, μ = 0,15 | 2–4 / 7 (örneklemeye göre) | **7 / 7** |
-| En zayıf duruş | sırtüstü (düşüyor) | ters (en fazla 1,9 mm) |
+| Volume / PLA mass | 1455 mm³ / 1.80 g | 1381 mm³ / 1.71 g |
+| Everyday postures passed, μ = 0.30 | 6 of 7 | **7 of 7** |
+| Everyday postures passed, μ = 0.15 | 2 to 4 of 7 (depending on the sampling) | **7 of 7** |
+| Weakest posture | lying on the back (falls) | upside down (up to 1.9 mm) |
 
-Kılıfsız cihaz μ = 0,15'te 7 duruşun yalnız 1'inde yerinde kalıyor.
+Without a shell, the processor stays on in only 1 of the 7 postures at μ = 0.15.
 
-Sert sarsıntılar: 2g dışarı darbede v8 yerinde kalıyor. 3g **arkaya** ani sarsıntıda μ = 0,15'te
-düşüyor, μ = 0,30'da kalıyor; 3g yukarı darbede oynuyor. Bu yüzden spor için uygun gösterilmemeli.
+Shaking loads: v8 stays on under a 2g outward shake. Under a 3g **backward** shake it falls at μ = 0.15
+and stays at μ = 0.30; a 3g upward shake moves it. The design should therefore not be presented as
+suitable for sport.
 
-Sonuç kılıfın üretildiği konuma bağlı: kılıflar biraz farklı ikinci bir konum için üretildiğinde
-μ = 0,15'te v8 7'de 3, v2 7'de 1 geçti. Bir kez üretilmiş v8 ise küçük takma hatalarını tolere ediyor
-(1 mm kaydırma ve 4° döndürme, 8 yönde: 7 duruşun hepsi geçti).
+The result depends on the position for which the shell is generated: for a second, slightly different
+position, v8 passed 3 of 7 and v2 1 of 7 at μ = 0.15. Once generated, v8 tolerates small wearing errors
+(shifted 1 mm and rotated 4° in 8 directions: all 7 postures still passed).
 
-Dosyalar:
-- [`sonuc/oturma_testi_v8.json`](sonuc/oturma_testi_v8.json): final v8, satır satır
-- [`sonuc/v2_ayni_konum/`](sonuc/v2_ayni_konum/): aynı konumda v2 kılıfı ve 4 örneklemenin test çıktıları
-- [`sonuc/oturma_testi_ikinci_konum.json`](sonuc/oturma_testi_ikinci_konum.json): ikinci konumdaki v2 ve v8
+Files:
+- [`sonuc/oturma_testi_v8.json`](sonuc/oturma_testi_v8.json): final v8, case by case
+- [`sonuc/v2_ayni_konum/`](sonuc/v2_ayni_konum/): v2 shell in the same position and the test output of 4 samplings
+- [`sonuc/oturma_testi_ikinci_konum.json`](sonuc/oturma_testi_ikinci_konum.json): v2 and v8 in the second position
 
-### Baskı
+### Printing
 
-| | Kullanılan |
+| | Used |
 |---|---|
-| Yazıcı | Bambu Lab A2L, 0,4 mm nozul (cihaz maketi Bambu Lab A1'de) |
-| Malzeme | Porima PLA Premium 1,75 mm (maket: Porima Tough PLA) |
-| Profil | Bambu Studio "0.20mm Standard": 0,20 mm katman, 2 duvar, %15 grid dolgu |
-| Destek | ağaç (otomatik), 30° eşik, raft ve brim yok |
-| Baskı yönü | kafa tarafı yukarı (CAD −Z'ye yakın): tırnak ve ön kollar katman düzlemine yakın |
-| Süre / filament | 26 dk / 2 g (yazıcı ekranı, destek dahil) |
-| Son işlem | destekler pense ile alındı, zımparalanmadı |
+| Printer | Bambu Lab A2L, 0.4 mm nozzle (processor dummy on a Bambu Lab A1) |
+| Material | Porima PLA Premium, 1.75 mm (dummy: Porima Tough PLA) |
+| Profile | Bambu Studio "0.20mm Standard": 0.20 mm layers, 2 wall loops, 15% grid infill |
+| Supports | tree (auto), 30° threshold, no raft or brim |
+| Build orientation | head side up (close to CAD −Z): clip arms and front arms near the layer plane |
+| Time / filament | 26 min / 2 g (printer display, including supports) |
+| Post-processing | supports removed with pliers, not sanded |
 
-### Kumpas ölçümü (her ölçü tek okuma)
+### Caliper measurements (one reading each)
 
-| Ölçü | CAD (mm) | Ölçülen (mm) | Fark (mm) |
+| Dimension | CAD (mm) | Measured (mm) | Deviation (mm) |
 |---|---|---|---|
-| Kılıf: tırnaktan ön kol ucuna boy | 34,1 | 34,80 | +0,70 |
-| Kılıf: tırnaktan arka plakaya yükseklik | 32,4 | 32,33 | −0,07 |
-| Kılıf: dış taraftan kafa tarafına derinlik | 15,2 | 15,28 | +0,08 |
-| Maket: kanca dahil genişlik | 43,0 | 42,66 | −0,34 |
-| Maket: yükseklik | 51,4 | 51,47 | +0,07 |
-| Maket: gövde kalınlığı | 9,3 | 9,46 | +0,16 |
+| Shell: length from clip to front arm tip | 34.1 | 34.80 | +0.70 |
+| Shell: height from clip to rear plate | 32.4 | 32.33 | −0.07 |
+| Shell: depth, outer side to head side | 15.2 | 15.28 | +0.08 |
+| Dummy: width with hook | 43.0 | 42.66 | −0.34 |
+| Dummy: height | 51.4 | 51.47 | +0.07 |
+| Dummy: body thickness | 9.3 | 9.46 | +0.16 |
 
-6 ölçünün 4'ü ±0,2 mm hedefinin içinde.
+4 of the 6 dimensions are within the ±0.2 mm target.
 
-### Deneme (tek kişi, tek deneme)
+### Wear trial (one person, one trial)
 
-Gerçek cihazla değil, basılmış büyük kancalı maketle (yaklaşık 4 g) yapıldı. Deneyen, kulağı taranan
-grup üyesi; hangi parçayı taktığını biliyordu. Sonuçlar bir kişinin izlenimidir.
+The trial used a printed enlarged-hook dummy (about 4 g), not a real processor. The wearer is the group
+member whose ear was scanned and knew which part was worn. The results are one person's impressions.
 
-- Kılıflı haliyle 7 duruşun hepsinde (dik, öne, arkaya, yana eğik, yan yatış, sırtüstü, ters) kulakta kaldı.
-  Kayma ve açı ölçülmedi.
-- Kulakta hafif gevşek hissettirdi ve çok sert sallamada düştü (hesaptaki 3g arkaya sarsıntıyla aynı yönde).
-- Kılıfsız makete göre daha az baskı hissedildi. Yaklaşık 15 dakika takıldıktan sonra kızarıklık yoktu.
-- Konfor puanı 7 üzerinden 6 (kılıfsız maket 5).
-- Maket 10 kez takılıp çıkarıldı, oturma gevşemedi; kılıfta çatlak yok.
-- Değiştirilmemiş SONNET 2 maketi bu kulağa hiç oturmadı; büyük kancalı maket oturdu.
+- With the shell it stayed on the ear in all 7 postures (upright, tilted forward, backward and sideways,
+  lying on the side, lying on the back, upside down). Shift and angle were not measured.
+- It felt slightly loose and fell off under very hard shaking (same direction as the 3g backward case in the calculation).
+- Less pressing was felt than with the dummy alone. No redness after about 15 minutes of wear.
+- Comfort score 6 out of 7 (dummy without shell: 5).
+- The dummy was inserted and removed 10 times without the fit becoming looser; no cracks in the shell.
+- A dummy of the unmodified SONNET 2 did not seat on this ear at all; the enlarged-hook dummy did.
 
-Kılıf gerçek bir SONNET 2 için değil, grubun önerdiği büyük kancalı şekil için üretildi. Büyük kanca bir
-MED-EL ürünü değildir.
+The shell is made for the enlarged-hook shape proposed by the group, not for a real SONNET 2.
+The enlarged hook is not a MED-EL product.
 
-## Depoda ne var
+## Repository contents
 
 ```
-grasshopper/IE416_v8_kilif.gh     Final tanım: tarama, cihaz, kulak kalıp bloğu ve kodun tamamı içinde
-grasshopper/bilesenler/           Tanımdaki 4 Python bileşeninin kodu (okumak için)
-grasshopper/README_grasshopper.md Tanımın nasıl çalıştırılacağı
-kod/                              Tanımın içindeki kodun aynısı, ayrı .py dosyaları olarak
-cihaz/SONNET2_buyuk_kanca.STL/.STEP  Büyük kancalı cihaz modeli (STL tek parça, maket olarak basılan)
-cihaz/SONNET2_orijinal_karsilastirma.stl  Değiştirilmemiş SONNET 2, yalnız boyut karşılaştırması için
-sonuc/                            Basılan v8 STL'i ve oturma testi sonuçları
-gorseller/                        Rhino, Grasshopper ve kulakta görünüm resimleri
+grasshopper/IE416_v8_kilif.gh       Final definition: ear scan, processor, ear block and all code embedded
+grasshopper/bilesenler/             Code of the 4 Python components in the definition (for reading)
+grasshopper/README_grasshopper.md   How to run the definition
+kod/                                The same code as in the definition, as separate .py files
+cihaz/SONNET2_buyuk_kanca.STL/.STEP Enlarged-hook processor (STL as one body, printed as the dummy)
+cihaz/SONNET2_orijinal_karsilastirma.stl  Unmodified SONNET 2, for size comparison only
+sonuc/                              Printed v8 STL and posture calculation results
+gorseller/                          Rhino, Grasshopper and on-ear images
 ```
 
-## Nasıl çalıştırılır (Rhino 8)
+## How to run (Rhino 8)
 
-1. Rhino 8'i açın, `Grasshopper` yazın, `grasshopper/IE416_v8_kilif.gh` dosyasını açın.
-   Tarama, cihaz ve kod dosyanın içinde; başka dosya gerekmez. İlk açılışta Rhino gerekli Python
-   paketlerini (numpy, scipy, trimesh, scikit-image, networkx, manifold3d) kendisi kurar.
-2. Hesap toplam yaklaşık 3 dakika sürer (kılıf üretimi 1-2 dk, kalınlaştırma yaklaşık 1 dk).
-3. STL yazmak için **"STL dosyasi"** kutusundaki yolu kendi bilgisayarınızdaki bir klasörle değiştirin
-   (dosyadaki yol, tanımın kurulduğu bilgisayara aittir) ve `kaydet` değerini True yapın.
-   Grasshopper çıktısı (1375 mm³) Python çıktısından ortalama 0,01 mm, yüzeyin %99'unda 0,1 mm'den az farklı.
-   Basılan dosya Python çıktısıdır (`sonuc/v8_kilif_baski.stl`).
+1. Open Rhino 8, type `Grasshopper`, and open `grasshopper/IE416_v8_kilif.gh`.
+   The scan, the processor and the code are inside the file; no other files are needed. On first use
+   Rhino installs the required Python packages (numpy, scipy, trimesh, scikit-image, networkx, manifold3d).
+2. The full computation takes about 3 minutes (shell generation 1–2 min, thickening about 1 min).
+3. To write the STL, change the path in the **"STL dosyasi"** (STL file) panel to a folder on your computer
+   (the stored path belongs to the computer the definition was built on) and set `kaydet` (save) to True.
+   The Grasshopper output (1375 mm³) differs from the Python output by 0.01 mm on average and by less than
+   0.1 mm over 99% of the surface. The printed file is the Python output (`sonuc/v8_kilif_baski.stl`).
 
-Ayrıntı: [`grasshopper/README_grasshopper.md`](grasshopper/README_grasshopper.md).
+Details: [`grasshopper/README_grasshopper.md`](grasshopper/README_grasshopper.md).
 
-### Rhino olmadan (Python)
+### Without Rhino (Python)
 
 ```bash
 pip install -r requirements.txt
 cd kod
-python3 kilif_eyer.py --scan kulak.stl --device cihaz.stl --block kulak_kalip.stl --out cikti/
-python3 oturma_testi.py --scan kulak.stl --ref cihaz.stl --out cikti/
+python3 kilif_eyer.py --scan ear.stl --device processor.stl --block ear_block.stl --out output/
+python3 oturma_testi.py --scan ear.stl --ref processor.stl --out output/
 ```
 
-`kilif_eyer.py` varsayılan ayarlarla v8 kılıfını üretir. İnce yerleri kalınlaştırma ve baskı yönü
-`v8_akis.py` içinde (`kalinlastir`, `baski`). Kulak kalıp bloğu SolidWorks'ten geldiği için depoda ayrı
-dosya olarak yok; .gh dosyasının içinde gömülü.
+`kilif_eyer.py` generates the v8 shell with its default settings, and `oturma_testi.py` runs the posture
+calculation. Local thickening and print orientation are in `v8_akis.py` (`kalinlastir`, `baski`).
+The ear block comes from SolidWorks, so it is not a separate file in the repository; it is embedded in the .gh file.
 
-## Tasarım geçmişi
+## Design history
 
-- **İlk kılıf (offset):** cihazın etrafına sabit kalınlıkta kabuk. Kulakta tutunma zayıftı.
-- **v2:** cihazın iç eğrisini izleyen, iki çift tırnaklı beşik. Cihazı iyi tutuyor ama devrilmeye karşı ön kolu ve dili yok; sırtüstü yatarken düşüyor.
-- **v3 – v7:** kulak kalıp bloğundan eyer, esnek tırnaklar, saran kollar, kısa kollar denendi.
-- **v8:** arka kol kaldırıldı, kısa ön kol + dil. Önce eski cihazla, sonra büyük kancalı cihazla üretildi;
-  ince boyunları kalınlaştırılmış hali final tasarım.
-- **Cihaz:** SONNET 2 SolidWorks'te çizime göre baştan çizildi, sonra kanca kulağa uyması için büyütüldü.
+- **First shell:** a block modelled in SolidWorks between the processor and the top of the ear. The processor
+  and block entered the scanned skin, and there was no clearance for the processor.
+- **v2:** a cradle that follows the inner curve of the processor, with two pairs of clips. It grips the processor
+  well but has no front arms or tongue against tipping, and it falls when lying on the back.
+- **v3 – v7:** intermediate trials that changed single features (not part of the final comparison).
+- **v8:** starts from the outline of the SolidWorks block; one pair of clip arms, two front arms along the hook,
+  and a rear plate with a tongue between the ear and the head. The version with thickened necks is the final design.
+- **Processor:** SONNET 2 was redrawn in SolidWorks from a dimensioned drawing, then the hook was enlarged
+  so that its opening (about 16 mm) matches the 22 mm root of this ear.
 
-![Büyük kancalı cihaz](gorseller/gorunumler_buyuk_kanca.png)
+![Enlarged-hook processor](gorseller/gorunumler_buyuk_kanca.png)
